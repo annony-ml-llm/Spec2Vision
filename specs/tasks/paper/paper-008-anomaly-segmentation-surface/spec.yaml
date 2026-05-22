@@ -1,0 +1,95 @@
+version: cv-spec/v0.1
+task:
+  id: paper-008
+  title: Anomaly Segmentation for Surface Defect Localization
+  objective: Segment fine-grained defect regions on reflective manufactured surfaces with sparse anomaly coverage.
+  type: anomaly-segmentation
+domain:
+  vertical: industrial-inspection
+  constraints:
+    - anomalies are sparse and often boundary-fragmented
+    - reflective textures create false anomaly hotspots
+    - localization quality matters more than global image labels
+  assumptions:
+    - synchronized illumination setup is available at inspection stations
+    - pixel-level masks are consumed by downstream quality triage
+data:
+  modalities:
+    - image
+  datasets:
+    - name: KolektorSDD2
+      dataset_id: kolektor-sdd2
+      split: train
+      path: artifacts/spec2vision/datasets/kolektor-sdd2/v1/train
+      annotation_type: mask
+      x-public_reference: "https://www.vicos.si/resources/kolektorsdd2/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - label sparsity for rare anomaly morphologies
+        - near-duplicate normal texture patches
+    - name: KolektorSDD2
+      dataset_id: kolektor-sdd2
+      split: val
+      path: artifacts/spec2vision/datasets/kolektor-sdd2/v1/val
+      annotation_type: mask
+      x-public_reference: "https://www.vicos.si/resources/kolektorsdd2/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - defect-shape drift across production batches
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - segment_anomalies
+    - postprocess
+    - evaluate
+  model_family: deeplabv3plus
+  output_contract:
+    - anomaly_masks
+    - defect_region_summary
+  structured_outputs:
+    - name: anomaly_masks
+      family: anomaly-mask
+      structure: dense-raster
+      temporal_scope: image
+      granularity: per-pixel
+quality:
+  metrics:
+    - mIoU
+    - pixel_auroc
+    - latency_p95_ms
+  business_metrics:
+    - missed_defect_area_rate
+  metric_contracts:
+    - name: pixel_auroc
+      family: anomaly-segmentation
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: mIoU
+      family: anomaly-segmentation
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: anomaly-segmentation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Segmented defect boundaries should preserve small contiguous crack regions.
+  - False positives on reflective but normal textures should remain operationally manageable.
+  - Pixel-level anomaly outputs should support downstream defect localization audits.

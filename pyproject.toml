@@ -1,0 +1,77 @@
+[project]
+name = "spec2vision"
+version = "0.1.0"
+description = "Specification-driven computer vision development with multi-agent systems"
+requires-python = ">=3.13"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+  "apps/spec2vision-api",
+  "apps/spec2vision-agent-runtime",
+  "packages/python/spec2vision-*",
+]
+
+[tool.uv.sources]
+spec2vision-core = { workspace = true }
+spec2vision-cv-spec = { workspace = true }
+spec2vision-agent-kit = { workspace = true }
+spec2vision-ctx = { workspace = true }
+spec2vision-verifier = { workspace = true }
+spec2vision-bench = { workspace = true }
+spec2vision-api = { workspace = true }
+spec2vision-agent-runtime = { workspace = true }
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+  "spec2vision-api",
+  "spec2vision-agent-runtime",
+  "spec2vision-core",
+  "spec2vision-cv-spec",
+  "spec2vision-agent-kit",
+  "spec2vision-ctx",
+  "spec2vision-verifier",
+  "spec2vision-bench",
+  "fastapi>=0.117.1",
+  "uvicorn>=0.37.0",
+  "pydantic>=2.11.9",
+  "httpx>=0.28.1",
+  "ruff>=0.14.8",
+  "ty>=0.0.2",
+  "poethepoet>=0.26.1",
+  "pytest>=9.0.1",
+]
+
+[tool.poe.tasks]
+format = "ruff format ."
+lint = "ruff check ."
+typecheck = "ty check ."
+check = ["format", "lint", "typecheck"]
+
+[tool.ruff]
+target-version = "py313"
+exclude = [
+  ".git",
+  ".venv",
+  ".ruff_cache",
+  "__pycache__",
+  "build",
+  "dist",
+  ".claude",
+]
+
+[tool.ty.src]
+include = [
+  "apps/spec2vision-api/",
+  "apps/spec2vision-agent-runtime/",
+  "packages/python/spec2vision-agent-kit/",
+  "packages/python/spec2vision-bench/",
+  "packages/python/spec2vision-core/",
+  "packages/python/spec2vision-ctx/",
+  "packages/python/spec2vision-cv-spec/",
+  "packages/python/spec2vision-verifier/",
+]
+exclude = ["**/tests/"]

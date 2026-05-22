@@ -1,0 +1,42 @@
+version: spec2vision-metrics/v0.1
+metrics:
+  - name: mAP@0.5
+    category: detection
+    direction: maximize
+    description: Mean average precision at IoU 0.5.
+  - name: false_negative_rate
+    category: safety
+    direction: minimize
+    description: Fraction of missed positives.
+  - name: latency_p95_ms
+    category: performance
+    direction: minimize
+    description: 95th percentile inference latency in milliseconds.
+  - name: precision
+    category: classification
+    direction: maximize
+    description: Positive predictive value.
+  - name: recall
+    category: classification
+    direction: maximize
+    description: True positive rate.
+  - name: IDF1
+    category: tracking
+    direction: maximize
+    description: Identity F1 score for tracking.
+  - name: MOTA
+    category: tracking
+    direction: maximize
+    description: Multi-object tracking accuracy.
+  - name: mIoU
+    category: segmentation
+    direction: maximize
+    description: Mean intersection over union.
+  - name: dice
+    category: segmentation
+    direction: maximize
+    description: Dice overlap coefficient.
+  - name: f1_macro
+    category: classification
+    direction: maximize
+    description: Macro-averaged F1 across classes.

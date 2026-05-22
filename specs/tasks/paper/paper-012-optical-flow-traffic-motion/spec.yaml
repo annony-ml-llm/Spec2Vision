@@ -1,0 +1,97 @@
+version: cv-spec/v0.1
+task:
+  id: paper-012
+  title: Optical Flow Estimation for Urban Motion Consistency
+  objective: Estimate dense frame-to-frame motion fields for urban driving scenes with fast ego-motion and independently moving agents.
+  type: optical-flow
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - rapid ego-motion produces large displacement near image borders
+    - disocclusion and motion boundaries around vehicles create unstable flow vectors
+    - downstream motion logic is sensitive to outliers on vulnerable road users
+  assumptions:
+    - consecutive frame pairs are synchronized and camera calibration is fixed
+    - evaluation consumes KITTI-style dense flow targets on frame pairs
+data:
+  modalities:
+    - video
+  datasets:
+    - name: KITTI Optical Flow
+      dataset_id: kitti-optical-flow
+      split: train
+      path: artifacts/spec2vision/datasets/kitti-optical-flow/v1/train
+      annotation_type: flow
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_stereo_flow.php?benchmark=flow"
+      expected_layout:
+        required_dirs:
+          - frames
+          - flow
+          - calibration
+      quality_risks:
+        - sparse labels near large textureless regions
+        - rare high-speed lateral crossings
+    - name: KITTI Optical Flow
+      dataset_id: kitti-optical-flow
+      split: val
+      path: artifacts/spec2vision/datasets/kitti-optical-flow/v1/val
+      annotation_type: flow
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_stereo_flow.php?benchmark=flow"
+      expected_layout:
+        required_dirs:
+          - frames
+          - flow
+          - calibration
+      quality_risks:
+        - limited adverse-weather coverage
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - estimate_flow
+    - postprocess
+    - evaluate
+  model_family: raft
+  output_contract:
+    - optical_flow_fields
+    - motion_consistency_summary
+  structured_outputs:
+    - name: optical_flow_fields
+      family: flow-field
+      structure: dense-vector-field
+      temporal_scope: frame
+      granularity: per-flow-vector
+quality:
+  metrics:
+    - epe
+    - fl_all
+    - latency_p95_ms
+  business_metrics:
+    - moving_object_epe
+  metric_contracts:
+    - name: epe
+      family: optical-flow
+      role: primary
+      direction: minimize
+      summary_scope: dataset
+    - name: fl_all
+      family: optical-flow
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: optical-flow
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Flow vectors should remain coherent on motion boundaries and around independently moving agents.
+  - Outlier rates should stay controlled under large displacement and disocclusion.
+  - The delivered pipeline should expose motion-field outputs explicitly rather than collapsing them into coarse tracking summaries.

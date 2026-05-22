@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+# AI-ANCHOR: git hook: pre-push quality gate
+mise run pre-push

@@ -1,0 +1,73 @@
+version: cv-spec/v0.1
+task:
+  id: paper-005
+  title: Urban Traffic Multi-Object Tracking in Crowded Intersections
+  objective: Track vehicles and pedestrians through occlusion-heavy urban scenes.
+  type: tracking
+domain:
+  vertical: smart-city
+  constraints:
+    - dense occlusions at intersections
+    - frequent identity switches under perspective change
+    - mixed frame rates and compression artifacts
+  assumptions:
+    - upstream detector provides candidate boxes
+    - tracking is evaluated per-camera without cross-camera re-identification
+data:
+  modalities:
+    - video
+  datasets:
+    - name: MOT17
+      dataset_id: mot17
+      split: train
+      path: artifacts/spec2vision/datasets/mot17/v1/train
+      annotation_type: track
+      x-public_reference: "https://motchallenge.net/data/MOT17/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - detector bias impacts tracker quality
+        - crowded-scene annotation complexity
+    - name: MOT17
+      dataset_id: mot17
+      split: val
+      path: artifacts/spec2vision/datasets/mot17/v1/val
+      annotation_type: track
+      x-public_reference: "https://motchallenge.net/data/MOT17/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - strong camera motion in selected sequences
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - detect
+    - track
+    - postprocess
+    - evaluate
+  model_family: bytetrack
+  output_contract:
+    - trajectories_json
+    - track_event_summary
+quality:
+  metrics:
+    - IDF1
+    - MOTA
+    - latency_p95_ms
+  business_metrics:
+    - identity_switch_rate
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Identity switches should remain low during short-term occlusions and reappearance.
+  - Track continuity should be preserved in crowded interactions at intersections.
+  - Output trajectories should be stable enough for downstream traffic analytics.

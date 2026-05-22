@@ -1,0 +1,17 @@
+[project]
+name = "spec2vision-verifier"
+version = "0.1.0"
+description = "Verification rules for Spec2Vision."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["spec2vision-cv-spec"]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.setuptools.packages.find]
+where = ["src"]

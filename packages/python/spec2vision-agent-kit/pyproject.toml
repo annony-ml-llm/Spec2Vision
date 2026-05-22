@@ -1,0 +1,17 @@
+[project]
+name = "spec2vision-agent-kit"
+version = "0.1.0"
+description = "Agent role contracts for Spec2Vision."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = ["spec2vision-core"]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.setuptools.packages.find]
+where = ["src"]

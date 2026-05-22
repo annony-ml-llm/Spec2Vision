@@ -1,0 +1,588 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/spec2vision/schema/cv-spec/v0.1",
+  "title": "Spec2Vision CV-Spec v0.1",
+  "description": "Frozen JSON Schema for normalized Spec2Vision CV-Spec semantics.",
+  "type": "object",
+  "required": [
+    "version",
+    "task",
+    "domain",
+    "data",
+    "pipeline",
+    "quality",
+    "deliverables"
+  ],
+  "properties": {
+    "version": {
+      "const": "cv-spec/v0.1"
+    },
+    "task": {
+      "$ref": "#/$defs/task"
+    },
+    "domain": {
+      "$ref": "#/$defs/domain"
+    },
+    "data": {
+      "$ref": "#/$defs/data"
+    },
+    "pipeline": {
+      "$ref": "#/$defs/pipeline"
+    },
+    "quality": {
+      "$ref": "#/$defs/quality"
+    },
+    "deliverables": {
+      "$ref": "#/$defs/deliverables"
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "detection"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quality": {
+            "type": "object",
+            "properties": {
+              "metrics": {
+                "minItems": 1
+              }
+            }
+          },
+          "deliverables": {
+            "type": "object",
+            "properties": {
+              "required_artifacts": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "tracking"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quality": {
+            "type": "object",
+            "properties": {
+              "metrics": {
+                "minItems": 1
+              }
+            }
+          },
+          "deliverables": {
+            "type": "object",
+            "properties": {
+              "required_artifacts": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "segmentation"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quality": {
+            "type": "object",
+            "properties": {
+              "metrics": {
+                "minItems": 1
+              }
+            }
+          },
+          "deliverables": {
+            "type": "object",
+            "properties": {
+              "required_artifacts": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "classification"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quality": {
+            "type": "object",
+            "properties": {
+              "metrics": {
+                "minItems": 1
+              }
+            }
+          },
+          "deliverables": {
+            "type": "object",
+            "properties": {
+              "required_artifacts": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "string_array": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      }
+    },
+    "task": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "objective",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "title": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "objective": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "classification",
+            "detection",
+            "segmentation",
+            "tracking",
+            "pose-estimation",
+            "scene-text-spotting",
+            "anomaly-segmentation",
+            "instance-segmentation",
+            "lane-detection",
+            "depth-estimation",
+            "stereo-disparity-estimation",
+            "optical-flow",
+            "temporal-action-recognition",
+            "video-object-segmentation",
+            "3d-detection"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "domain": {
+      "type": "object",
+      "required": [
+        "vertical"
+      ],
+      "properties": {
+        "vertical": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "constraints": {
+          "$ref": "#/$defs/string_array"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/string_array"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "dataset": {
+      "type": "object",
+      "required": [
+        "name",
+        "split"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "dataset_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "split": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "path": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "annotation_type": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "expected_layout": {
+          "$ref": "#/$defs/dataset_layout"
+        },
+        "expected_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_issues": {
+          "$ref": "#/$defs/string_array"
+        },
+        "quality_risks": {
+          "$ref": "#/$defs/string_array"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "dataset_layout": {
+      "type": "object",
+      "properties": {
+        "required_dirs": {
+          "$ref": "#/$defs/string_array"
+        },
+        "required_files": {
+          "$ref": "#/$defs/string_array"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "modalities",
+        "datasets"
+      ],
+      "properties": {
+        "modalities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "point-cloud"
+            ]
+          }
+        },
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/dataset"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "pipeline": {
+      "type": "object",
+      "required": [
+        "stages"
+      ],
+      "properties": {
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "contains": {
+            "type": "string",
+            "enum": [
+              "evaluate",
+              "evaluation"
+            ]
+          }
+        },
+        "model_family": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "output_contract": {
+          "$ref": "#/$defs/string_array"
+        },
+        "structured_outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/structured_output"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "metrics"
+      ],
+      "properties": {
+        "metrics": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "business_metrics": {
+          "$ref": "#/$defs/string_array"
+        },
+        "metric_contracts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metric_contract"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "deliverables": {
+      "type": "object",
+      "required": [
+        "required_artifacts"
+      ],
+      "properties": {
+        "required_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "structured_output": {
+      "type": "object",
+      "required": [
+        "name",
+        "family",
+        "structure",
+        "temporal_scope"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "class-scores",
+            "detections",
+            "detections-3d",
+            "semantic-mask",
+            "instance-masks",
+            "anomaly-mask",
+            "track-trajectories",
+            "keypoints",
+            "lane-polylines",
+            "text-regions",
+            "text-transcripts",
+            "depth-map",
+            "disparity-map",
+            "flow-field",
+            "video-object-masks"
+          ]
+        },
+        "structure": {
+          "type": "string",
+          "enum": [
+            "class-score-vector",
+            "bbox-set",
+            "box3d-set",
+            "dense-raster",
+            "instance-mask-set",
+            "trajectory-set",
+            "keypoint-set",
+            "polyline-set",
+            "text-region-set",
+            "text-transcript-set",
+            "dense-vector-field",
+            "sequence-mask-set"
+          ]
+        },
+        "temporal_scope": {
+          "type": "string",
+          "enum": [
+            "image",
+            "frame",
+            "clip",
+            "sequence",
+            "scan"
+          ]
+        },
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "per-label",
+            "per-box",
+            "per-3d-box",
+            "per-lane",
+            "per-mask",
+            "per-instance",
+            "per-keypoint-set",
+            "per-text-region",
+            "per-pixel",
+            "per-flow-vector",
+            "per-sequence-object"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "metric_contract": {
+      "type": "object",
+      "required": [
+        "name",
+        "family",
+        "role",
+        "direction"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "classification",
+            "detection",
+            "segmentation",
+            "tracking",
+            "pose-estimation",
+            "scene-text-spotting",
+            "anomaly-segmentation",
+            "instance-segmentation",
+            "lane-detection",
+            "depth-estimation",
+            "stereo-disparity-estimation",
+            "optical-flow",
+            "temporal-action-recognition",
+            "video-object-segmentation",
+            "3d-detection"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "maximize",
+            "minimize"
+          ]
+        },
+        "summary_scope": {
+          "type": "string",
+          "enum": [
+            "dataset",
+            "frame",
+            "clip",
+            "sequence"
+          ]
+        },
+        "unit": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    }
+  }
+}

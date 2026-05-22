@@ -1,0 +1,26 @@
+[project]
+name = "spec2vision-api"
+version = "0.1.0"
+description = "Spec2Vision API and orchestration service."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.117.1",
+    "uvicorn>=0.37.0",
+    "spec2vision-core",
+    "spec2vision-cv-spec",
+    "spec2vision-agent-kit",
+    "spec2vision-agent-runtime",
+    "spec2vision-verifier",
+    "spec2vision-bench",
+]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.setuptools.packages.find]
+where = ["src"]

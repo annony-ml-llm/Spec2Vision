@@ -1,0 +1,78 @@
+.ck/
+benchmarks/**/*
+
+# Ignore git and version control
+.git
+.gitignore
+
+# Ignore node modules and Python virtual environments
+node_modules/
+.venv/
+workflows/.venv/**/*
+**/.venv/**/*
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Ignore Python/Node build artifacts, but keep our container wrappers
+# build/ is used for ops container wrappers; re-include specific subdirs
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Ignore Docker volumes and caches
+.dind-cache/
+mem-postgres-data/
+
+# Ignore IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Ignore logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Ignore test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Ignore documentation build
+docs/_build/
+docs/.doctrees/
+
+# Ignore benchmarks and third-party
+benchmarks/
+third_party/
+
+# Ignore large data files that might exist, but keep the minimal DB needed for builds
+*.tar
+*.tar.gz
+*.zip
+*.db
+*.sqlite
+!data/cn.db
+data/cn.db.zstd
+
+# Ignore train directory
+train/
+
+# UV workspace (use root uv.lock only)
+apps/*/uv.lock
+packages/*/uv.lock
+.uv/
+
+# Research and platform not in workspace builds
+research/
+platform/data/*.db

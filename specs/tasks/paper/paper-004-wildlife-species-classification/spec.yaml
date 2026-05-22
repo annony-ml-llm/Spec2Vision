@@ -1,0 +1,72 @@
+version: cv-spec/v0.1
+task:
+  id: paper-004
+  title: Wildlife Species Classification under Long-Tail Distribution
+  objective: Classify wildlife species from field imagery with strong class imbalance and seasonal variation.
+  type: classification
+domain:
+  vertical: biodiversity-monitoring
+  constraints:
+    - long-tail species frequency
+    - substantial seasonal domain drift
+    - varying camera trap quality and motion blur
+  assumptions:
+    - labels represent curated taxonomy version
+    - deployment supports offline batch scoring
+data:
+  modalities:
+    - image
+  datasets:
+    - name: iNaturalist 2021
+      dataset_id: inaturalist-2021
+      split: train
+      path: artifacts/spec2vision/datasets/inaturalist-2021/v1/train
+      annotation_type: label
+      x-public_reference: "https://github.com/visipedia/inat_comp/tree/master/2021"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - annotation noise for hard sibling species
+        - severe class imbalance
+    - name: iNaturalist 2021
+      dataset_id: inaturalist-2021
+      split: val
+      path: artifacts/spec2vision/datasets/inaturalist-2021/v1/val
+      annotation_type: label
+      x-public_reference: "https://github.com/visipedia/inat_comp/tree/master/2021"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - geographic sampling bias
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - classify
+    - postprocess
+    - evaluate
+  model_family: vit
+  output_contract:
+    - predicted_species
+    - confidence_scores
+quality:
+  metrics:
+    - f1_macro
+    - top1_accuracy
+    - top5_accuracy
+  business_metrics:
+    - rare_species_recall
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Rare species should not be systematically collapsed into common species classes.
+  - Model confidence should expose uncertainty for ambiguous or low-quality observations.
+  - Seasonal and location shifts should not cause severe degradation on core species groups.

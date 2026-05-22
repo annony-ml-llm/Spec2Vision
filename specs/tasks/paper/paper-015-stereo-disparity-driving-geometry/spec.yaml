@@ -1,0 +1,115 @@
+version: cv-spec/v0.1
+task:
+  id: paper-015
+  title: Stereo Disparity Estimation for Driving Geometry
+  objective: Estimate dense stereo disparity from synchronized left-right driving images to support metric scene geometry and obstacle ranging.
+  type: stereo-disparity-estimation
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - reflective surfaces and textureless road regions destabilize stereo correspondence
+    - thin structures and depth discontinuities amplify matching errors
+    - downstream geometry modules require dense disparity rather than sparse proxy depth
+  assumptions:
+    - calibrated stereo image pairs are available at inference time
+    - evaluation consumes KITTI-style dense disparity targets over road scenes
+data:
+  modalities:
+    - image
+  datasets:
+    - name: KITTI Stereo
+      dataset_id: kitti-stereo
+      split: train
+      path: artifacts/spec2vision/datasets/kitti-stereo/v1/train
+      annotation_type: disparity
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_scene_flow.php?benchmark=stereo"
+      expected_layout:
+        required_dirs:
+          - left
+          - right
+          - disparity
+          - calibration
+        required_files:
+          - left/sample_0001.png
+          - right/sample_0001.png
+          - disparity/sample_0001.png
+          - calibration/sample_0001.txt
+      quality_risks:
+        - weak texture and occlusion boundaries underconstrain correspondence
+        - long-range disparity is noisy for distant vehicles and poles
+    - name: KITTI Stereo
+      dataset_id: kitti-stereo
+      split: val
+      path: artifacts/spec2vision/datasets/kitti-stereo/v1/val
+      annotation_type: disparity
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_scene_flow.php?benchmark=stereo"
+      expected_layout:
+        required_dirs:
+          - left
+          - right
+          - disparity
+          - calibration
+        required_files:
+          - left/sample_0001.png
+          - right/sample_0001.png
+          - disparity/sample_0001.png
+          - calibration/sample_0001.txt
+      quality_risks:
+        - sparse nighttime coverage relative to adverse deployment conditions
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - estimate_disparity
+    - postprocess
+    - evaluate
+  model_family: raftstereo
+  output_contract:
+    - disparity_maps
+    - left_right_consistency_summary
+  structured_outputs:
+    - name: disparity_maps
+      family: disparity-map
+      structure: dense-raster
+      temporal_scope: image
+      granularity: per-pixel
+quality:
+  metrics:
+    - d1_all
+    - epe_disp
+    - bad3
+    - latency_p95_ms
+  business_metrics:
+    - near_obstacle_disparity_consistency
+  metric_contracts:
+    - name: d1_all
+      family: stereo-disparity-estimation
+      role: primary
+      direction: minimize
+      summary_scope: dataset
+    - name: epe_disp
+      family: stereo-disparity-estimation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+    - name: bad3
+      family: stereo-disparity-estimation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: stereo-disparity-estimation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Delivered outputs should preserve dense disparity structure rather than collapsing stereo geometry to scalar summaries.
+  - Error reporting should make correspondence failures near depth discontinuities and textureless road regions visible.
+  - Latency should remain compatible with downstream geometry and obstacle-ranging loops.

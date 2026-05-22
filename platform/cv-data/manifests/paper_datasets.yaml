@@ -1,0 +1,315 @@
+version: pinned-datasets/v0.1
+dataset_root: artifacts/spec2vision/datasets
+datasets:
+  coco-person-keypoints:
+    source:
+      reference_url: https://cocodataset.org/#keypoints-2018
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: coco-person-keypoints/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: coco-person-keypoints/v1/val
+        required_dirs:
+          - images
+          - labels
+  cityscapes:
+    source:
+      reference_url: https://www.cityscapes-dataset.com/
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: cityscapes/v1/train
+        required_dirs:
+          - images
+          - labels
+  ade20k:
+    source:
+      reference_url: https://groups.csail.mit.edu/vision/datasets/ADE20K/
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave2"
+    layout:
+      train:
+        relative_path: ade20k/v1/train
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.png
+      val:
+        relative_path: ade20k/v1/val
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.png
+  culane:
+    source:
+      reference_url: https://xingangpan.github.io/projects/CULane.html
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave2"
+    layout:
+      train:
+        relative_path: culane/v1/train
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.lines.txt
+      val:
+        relative_path: culane/v1/val
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.lines.txt
+      val:
+        relative_path: cityscapes/v1/val
+        required_dirs:
+          - images
+          - labels
+  davis-2017:
+    source:
+      reference_url: https://davischallenge.org/davis2017/code.html
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave1"
+    layout:
+      train:
+        relative_path: davis-2017/v1/train
+        required_dirs:
+          - frames
+          - annotations
+      val:
+        relative_path: davis-2017/v1/val
+        required_dirs:
+          - frames
+          - annotations
+  hmdb51:
+    source:
+      reference_url: https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: hmdb51/v1/train
+        required_dirs:
+          - clips
+          - labels
+      val:
+        relative_path: hmdb51/v1/val
+        required_dirs:
+          - clips
+          - labels
+  icdar2015-scene-text:
+    source:
+      reference_url: https://rrc.cvc.uab.es/?ch=4
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: icdar2015-scene-text/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: icdar2015-scene-text/v1/val
+        required_dirs:
+          - images
+          - labels
+  inaturalist-2021:
+    source:
+      reference_url: https://github.com/visipedia/inat_comp/tree/master/2021
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: inaturalist-2021/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: inaturalist-2021/v1/val
+        required_dirs:
+          - images
+          - labels
+  kolektor-sdd2:
+    source:
+      reference_url: https://www.vicos.si/resources/kolektorsdd2/
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: kolektor-sdd2/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: kolektor-sdd2/v1/val
+        required_dirs:
+          - images
+          - labels
+  kitti-depth:
+    source:
+      reference_url: https://www.cvlibs.net/datasets/kitti/eval_depth.php?benchmark=depth_prediction
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave1"
+    layout:
+      train:
+        relative_path: kitti-depth/v1/train
+        required_dirs:
+          - images
+          - depth
+          - calibration
+      val:
+        relative_path: kitti-depth/v1/val
+        required_dirs:
+          - images
+          - depth
+          - calibration
+  kitti-optical-flow:
+    source:
+      reference_url: https://www.cvlibs.net/datasets/kitti/eval_stereo_flow.php?benchmark=flow
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave1"
+    layout:
+      train:
+        relative_path: kitti-optical-flow/v1/train
+        required_dirs:
+          - frames
+          - flow
+          - calibration
+      val:
+        relative_path: kitti-optical-flow/v1/val
+        required_dirs:
+          - frames
+          - flow
+          - calibration
+  kitti-stereo:
+    source:
+      reference_url: https://www.cvlibs.net/datasets/kitti/eval_scene_flow.php?benchmark=stereo
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave2"
+    layout:
+      train:
+        relative_path: kitti-stereo/v1/train
+        required_dirs:
+          - left
+          - right
+          - disparity
+          - calibration
+        required_files:
+          - left/sample_0001.png
+          - right/sample_0001.png
+          - disparity/sample_0001.png
+          - calibration/sample_0001.txt
+      val:
+        relative_path: kitti-stereo/v1/val
+        required_dirs:
+          - left
+          - right
+          - disparity
+          - calibration
+        required_files:
+          - left/sample_0001.png
+          - right/sample_0001.png
+          - disparity/sample_0001.png
+          - calibration/sample_0001.txt
+  kitti-3d-detection:
+    source:
+      reference_url: https://www.cvlibs.net/datasets/kitti/eval_object.php?obj_benchmark=3d
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-04-wave2"
+    layout:
+      train:
+        relative_path: kitti-3d-detection/v1/train
+        required_dirs:
+          - pointcloud
+          - labels
+          - calibration
+        required_files:
+          - pointcloud/sample_0001.bin
+          - labels/sample_0001.txt
+          - calibration/sample_0001.txt
+      val:
+        relative_path: kitti-3d-detection/v1/val
+        required_dirs:
+          - pointcloud
+          - labels
+          - calibration
+        required_files:
+          - pointcloud/sample_0001.bin
+          - labels/sample_0001.txt
+          - calibration/sample_0001.txt
+  mapillary-vistas:
+    source:
+      reference_url: https://www.mapillary.com/dataset/vistas
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: mapillary-vistas/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: mapillary-vistas/v1/val
+        required_dirs:
+          - images
+          - labels
+  mot17:
+    source:
+      reference_url: https://motchallenge.net/data/MOT17/
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: mot17/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: mot17/v1/val
+        required_dirs:
+          - images
+          - labels
+  mvtec-ad:
+    source:
+      reference_url: https://www.mvtec.com/company/research/datasets/mvtec-ad
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: mvtec-ad/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: mvtec-ad/v1/val
+        required_dirs:
+          - images
+          - labels
+  visdrone-2019-det:
+    source:
+      reference_url: https://github.com/VisDrone/VisDrone-Dataset
+      notes: Public source link is informational only in Phase 2.
+    version: "2026-03-paper-v2"
+    layout:
+      train:
+        relative_path: visdrone-2019-det/v1/train
+        required_dirs:
+          - images
+          - labels
+      val:
+        relative_path: visdrone-2019-det/v1/val
+        required_dirs:
+          - images
+          - labels

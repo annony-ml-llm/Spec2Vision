@@ -1,0 +1,95 @@
+version: cv-spec/v0.1
+task:
+  id: paper-006
+  title: Human Pose Estimation for Retail Queue Safety
+  objective: Estimate pedestrian keypoints in crowded checkout lanes to detect unsafe motion patterns.
+  type: pose-estimation
+domain:
+  vertical: retail-analytics
+  constraints:
+    - frequent partial-body occlusion in checkout queues
+    - motion blur from handheld cameras and low frame rates
+    - privacy policy requires keypoint-first analytics over raw identity cues
+  assumptions:
+    - camera viewpoints are fixed per lane
+    - alerts must be emitted within sub-second latency budgets
+data:
+  modalities:
+    - image
+  datasets:
+    - name: COCO Person Keypoints
+      dataset_id: coco-person-keypoints
+      split: train
+      path: artifacts/spec2vision/datasets/coco-person-keypoints/v1/train
+      annotation_type: keypoints
+      x-public_reference: "https://cocodataset.org/#keypoints-2018"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - small-person keypoint dropout
+        - limb ambiguity in overlap-heavy scenes
+    - name: COCO Person Keypoints
+      dataset_id: coco-person-keypoints
+      split: val
+      path: artifacts/spec2vision/datasets/coco-person-keypoints/v1/val
+      annotation_type: keypoints
+      x-public_reference: "https://cocodataset.org/#keypoints-2018"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - unseen camera-angle variance
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - estimate_pose
+    - postprocess
+    - evaluate
+  model_family: hrnet
+  output_contract:
+    - keypoints_json
+    - pose_event_summary
+  structured_outputs:
+    - name: keypoints_json
+      family: keypoints
+      structure: keypoint-set
+      temporal_scope: image
+      granularity: per-keypoint-set
+quality:
+  metrics:
+    - oks_ap
+    - pckh
+    - latency_p95_ms
+  business_metrics:
+    - unsafe_posture_recall
+  metric_contracts:
+    - name: oks_ap
+      family: pose-estimation
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: pckh
+      family: pose-estimation
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: pose-estimation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Core joints should remain stable under partial occlusion and queue crowding.
+  - Pose-event alerts should favor high recall while controlling false escalation rates.
+  - End-to-end inference latency should remain suitable for near-real-time safety monitoring.

@@ -1,0 +1,129 @@
+version: paper-task-catalog/v0.1
+description: >
+  Failure-saturating paper task bundle for Phase 2 experiments.
+  The bundle intentionally mixes image/video tasks, dense/sparse outputs,
+  and diverse evaluation styles with native support for anomaly and instance
+  segmentation, temporal action recognition, dense regression, pose, scene
+  text, lane geometry, stereo disparity, video dense prediction, and
+  point-cloud 3D detection under cv-spec/v0.1.
+  Tasks are reference-only and do not require dataset downloads in tests.
+tasks:
+  - id: paper-001
+    slug: paper-001-aerial-small-object-detection
+    domain: aerial-analytics
+    task_type: detection
+    cv_spec_task_type: detection
+    dataset_reference: visdrone-2019-det
+    spec_path: specs/tasks/paper/paper-001-aerial-small-object-detection/spec.yaml
+  - id: paper-002
+    slug: paper-002-road-scene-segmentation-shift
+    domain: autonomous-driving
+    task_type: segmentation
+    cv_spec_task_type: segmentation
+    dataset_reference: cityscapes
+    spec_path: specs/tasks/paper/paper-002-road-scene-segmentation-shift/spec.yaml
+  - id: paper-003
+    slug: paper-003-surface-defect-inspection
+    domain: industrial-inspection
+    task_type: inspection
+    cv_spec_task_type: classification
+    dataset_reference: mvtec-ad
+    spec_path: specs/tasks/paper/paper-003-surface-defect-inspection/spec.yaml
+  - id: paper-004
+    slug: paper-004-wildlife-species-classification
+    domain: biodiversity-monitoring
+    task_type: classification
+    cv_spec_task_type: classification
+    dataset_reference: inaturalist-2021
+    spec_path: specs/tasks/paper/paper-004-wildlife-species-classification/spec.yaml
+  - id: paper-005
+    slug: paper-005-urban-traffic-multi-object-tracking
+    domain: smart-city
+    task_type: tracking
+    cv_spec_task_type: tracking
+    dataset_reference: mot17
+    spec_path: specs/tasks/paper/paper-005-urban-traffic-multi-object-tracking/spec.yaml
+  - id: paper-006
+    slug: paper-006-human-pose-estimation-retail
+    domain: retail-analytics
+    task_type: pose-estimation
+    cv_spec_task_type: pose-estimation
+    dataset_reference: coco-person-keypoints
+    spec_path: specs/tasks/paper/paper-006-human-pose-estimation-retail/spec.yaml
+  - id: paper-007
+    slug: paper-007-scene-text-spotting-street
+    domain: mobility-ops
+    task_type: scene-text-spotting
+    cv_spec_task_type: scene-text-spotting
+    dataset_reference: icdar2015-scene-text
+    spec_path: specs/tasks/paper/paper-007-scene-text-spotting-street/spec.yaml
+  - id: paper-008
+    slug: paper-008-anomaly-segmentation-surface
+    domain: industrial-inspection
+    task_type: anomaly-segmentation
+    cv_spec_task_type: anomaly-segmentation
+    dataset_reference: kolektor-sdd2
+    spec_path: specs/tasks/paper/paper-008-anomaly-segmentation-surface/spec.yaml
+  - id: paper-009
+    slug: paper-009-instance-segmentation-road-users
+    domain: autonomous-driving
+    task_type: instance-segmentation
+    cv_spec_task_type: instance-segmentation
+    dataset_reference: mapillary-vistas
+    spec_path: specs/tasks/paper/paper-009-instance-segmentation-road-users/spec.yaml
+  - id: paper-010
+    slug: paper-010-temporal-action-recognition-cctv
+    domain: safety-monitoring
+    task_type: temporal-action-recognition
+    cv_spec_task_type: temporal-action-recognition
+    dataset_reference: hmdb51
+    spec_path: specs/tasks/paper/paper-010-temporal-action-recognition-cctv/spec.yaml
+  - id: paper-011
+    slug: paper-011-monocular-depth-estimation-highway
+    domain: autonomous-driving
+    task_type: depth-estimation
+    cv_spec_task_type: depth-estimation
+    dataset_reference: kitti-depth
+    spec_path: specs/tasks/paper/paper-011-monocular-depth-estimation-highway/spec.yaml
+  - id: paper-012
+    slug: paper-012-optical-flow-traffic-motion
+    domain: autonomous-driving
+    task_type: optical-flow
+    cv_spec_task_type: optical-flow
+    dataset_reference: kitti-optical-flow
+    spec_path: specs/tasks/paper/paper-012-optical-flow-traffic-motion/spec.yaml
+  - id: paper-013
+    slug: paper-013-video-object-segmentation-davis
+    domain: video-analytics
+    task_type: video-object-segmentation
+    cv_spec_task_type: video-object-segmentation
+    dataset_reference: davis-2017
+    spec_path: specs/tasks/paper/paper-013-video-object-segmentation-davis/spec.yaml
+  - id: paper-014
+    slug: paper-014-lane-detection-urban-geometry
+    domain: autonomous-driving
+    task_type: lane-detection
+    cv_spec_task_type: lane-detection
+    dataset_reference: culane
+    spec_path: specs/tasks/paper/paper-014-lane-detection-urban-geometry/spec.yaml
+  - id: paper-015
+    slug: paper-015-stereo-disparity-driving-geometry
+    domain: autonomous-driving
+    task_type: stereo-disparity-estimation
+    cv_spec_task_type: stereo-disparity-estimation
+    dataset_reference: kitti-stereo
+    spec_path: specs/tasks/paper/paper-015-stereo-disparity-driving-geometry/spec.yaml
+  - id: paper-016
+    slug: paper-016-lidar-3d-object-detection-urban-range
+    domain: autonomous-driving
+    task_type: 3d-detection
+    cv_spec_task_type: 3d-detection
+    dataset_reference: kitti-3d-detection
+    spec_path: specs/tasks/paper/paper-016-lidar-3d-object-detection-urban-range/spec.yaml
+  - id: paper-017
+    slug: paper-017-scene-parsing-indoor-outdoor
+    domain: embodied-vision
+    task_type: scene-parsing
+    cv_spec_task_type: segmentation
+    dataset_reference: ade20k
+    spec_path: specs/tasks/paper/paper-017-scene-parsing-indoor-outdoor/spec.yaml

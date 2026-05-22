@@ -1,0 +1,100 @@
+version: cv-spec/v0.1
+task:
+  id: paper-007
+  title: Street Scene Text Spotting
+  objective: Detect and transcribe storefront and traffic text under perspective distortion and nighttime glare.
+  type: scene-text-spotting
+domain:
+  vertical: mobility-ops
+  constraints:
+    - multilingual text appears with severe perspective skew
+    - night reflections and motion blur reduce text legibility
+    - small-font signage drives high false-negative risk
+  assumptions:
+    - deployment accepts image-level processing per frame
+    - downstream systems consume UTF-8 transcripts with confidence scores
+data:
+  modalities:
+    - image
+  datasets:
+    - name: ICDAR 2015 Incidental Scene Text
+      dataset_id: icdar2015-scene-text
+      split: train
+      path: artifacts/spec2vision/datasets/icdar2015-scene-text/v1/train
+      annotation_type: text
+      x-public_reference: "https://rrc.cvc.uab.es/?ch=4"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - transcript noise on low-resolution crops
+        - language/script imbalance
+    - name: ICDAR 2015 Incidental Scene Text
+      dataset_id: icdar2015-scene-text
+      split: val
+      path: artifacts/spec2vision/datasets/icdar2015-scene-text/v1/val
+      annotation_type: text
+      x-public_reference: "https://rrc.cvc.uab.es/?ch=4"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - rare-text style distribution shift
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - spot_text
+    - postprocess
+    - evaluate
+  model_family: dbnet-crnn
+  output_contract:
+    - text_boxes_json
+    - text_transcripts_json
+  structured_outputs:
+    - name: text_boxes_json
+      family: text-regions
+      structure: text-region-set
+      temporal_scope: image
+      granularity: per-text-region
+    - name: text_transcripts_json
+      family: text-transcripts
+      structure: text-transcript-set
+      temporal_scope: image
+      granularity: per-text-region
+quality:
+  metrics:
+    - hmean_det
+    - cer
+    - latency_p95_ms
+  business_metrics:
+    - readable_sign_recall
+  metric_contracts:
+    - name: hmean_det
+      family: scene-text-spotting
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: cer
+      family: scene-text-spotting
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: scene-text-spotting
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Text region detection should remain robust to perspective and nighttime glare.
+  - Character error rate should be low enough for operational signage indexing.
+  - Confidence calibration should expose uncertain transcripts for human review.

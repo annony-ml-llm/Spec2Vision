@@ -1,0 +1,79 @@
+version: cv-spec/v0.1
+task:
+  id: paper-017
+  title: Indoor-Outdoor Scene Parsing across Domain Shift
+  objective: Parse broad indoor and outdoor scene categories under heavy class diversity to test segmentation robustness beyond the road-scene regime.
+  type: segmentation
+  x-task_subtype: scene_parsing
+domain:
+  vertical: embodied-vision
+  constraints:
+    - fine-grained part-whole ambiguity increases class confusion
+    - indoor and outdoor scenes induce large texture and scale variation
+    - long-tail semantic classes make rare-category recall brittle
+  assumptions:
+    - monocular RGB images are available at inference time
+    - evaluation consumes dense semantic labels over heterogeneous scene layouts
+data:
+  modalities:
+    - image
+  datasets:
+    - name: ADE20K
+      dataset_id: ade20k
+      split: train
+      path: artifacts/spec2vision/datasets/ade20k/v1/train
+      annotation_type: mask
+      x-public_reference: "https://groups.csail.mit.edu/vision/datasets/ADE20K/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.png
+      quality_risks:
+        - long-tail label frequency increases instability on rare categories
+        - scene complexity can fragment small objects and stuff regions
+    - name: ADE20K
+      dataset_id: ade20k
+      split: val
+      path: artifacts/spec2vision/datasets/ade20k/v1/val
+      annotation_type: mask
+      x-public_reference: "https://groups.csail.mit.edu/vision/datasets/ADE20K/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.png
+      quality_risks:
+        - evaluator sensitivity to rare-class confusion can mask coarse overall quality
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - segment
+    - postprocess
+    - evaluate
+  model_family: mask2former
+  output_contract:
+    - segmentation_masks
+    - semantic_scene_summary
+quality:
+  metrics:
+    - mIoU
+    - pixel_accuracy
+    - latency_p95_ms
+  business_metrics:
+    - rare_class_recall
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - This task should broaden segmentation coverage through domain shift and class diversity rather than duplicating road-scene parsing.
+  - Reported errors should make long-tail scene parsing failures visible at class level.
+  - Delivered outputs should remain evaluator-compatible under heterogeneous indoor and outdoor layouts.

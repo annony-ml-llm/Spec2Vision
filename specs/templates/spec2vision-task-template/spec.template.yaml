@@ -1,0 +1,53 @@
+version: cv-spec/v0.1
+task:
+  id: task-001
+  title: Crack detection on metal under constrained lighting
+  objective: Detect and localize surface cracks with production-ready reliability.
+  type: detection
+domain:
+  vertical: industrial-inspection
+  constraints:
+    - lighting range 500-1000 lux
+    - camera placement fixed
+    - max inference latency 80ms
+  assumptions:
+    - stable background
+    - periodic lens cleaning
+data:
+  modalities:
+    - image
+  datasets:
+    - name: placeholder-dataset
+      split: train
+      annotation_type: bbox
+      quality_risks:
+        - class imbalance
+        - motion blur
+    - name: placeholder-dataset
+      split: val
+      annotation_type: bbox
+      quality_risks:
+        - domain shift
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - detect
+    - postprocess
+    - evaluate
+  model_family: yolo
+  output_contract:
+    - detections_json
+quality:
+  metrics:
+    - mAP@0.5
+    - false_negative_rate
+    - latency_p95_ms
+  business_metrics:
+    - missed_defect_rate
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report

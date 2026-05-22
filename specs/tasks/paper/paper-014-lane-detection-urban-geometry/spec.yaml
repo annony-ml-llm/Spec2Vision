@@ -1,0 +1,107 @@
+version: cv-spec/v0.1
+task:
+  id: paper-014
+  title: Urban Lane Detection with Structured Polylines
+  objective: Detect lane boundaries as structured polylines in urban driving scenes so downstream planning can reason over lane geometry rather than pixel masks alone.
+  type: lane-detection
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - heavy occlusion from vehicles and shadows fragments lane visibility
+    - worn paint, merges, and exits create broken or ambiguous lane geometry
+    - evaluation favors lane-level continuity instead of raw pixel overlap
+  assumptions:
+    - forward-facing road imagery is available for each inference event
+    - downstream consumers require lane instances as ordered polyline structures
+data:
+  modalities:
+    - image
+  datasets:
+    - name: CULane
+      dataset_id: culane
+      split: train
+      path: artifacts/spec2vision/datasets/culane/v1/train
+      annotation_type: lane-polylines
+      x-public_reference: "https://xingangpan.github.io/projects/CULane.html"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.lines.txt
+      quality_risks:
+        - crowded traffic suppresses outer-lane visibility
+        - annotation uncertainty increases around merges and lane splits
+    - name: CULane
+      dataset_id: culane
+      split: val
+      path: artifacts/spec2vision/datasets/culane/v1/val
+      annotation_type: lane-polylines
+      x-public_reference: "https://xingangpan.github.io/projects/CULane.html"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+        required_files:
+          - images/sample_0001.jpg
+          - labels/sample_0001.lines.txt
+      quality_risks:
+        - limited weather diversity relative to full road deployment
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - detect_lanes
+    - postprocess
+    - evaluate
+  model_family: clrnet
+  output_contract:
+    - lane_polylines_json
+    - lane_topology_summary
+  structured_outputs:
+    - name: lane_polylines_json
+      family: lane-polylines
+      structure: polyline-set
+      temporal_scope: image
+      granularity: per-lane
+quality:
+  metrics:
+    - f1_lane
+    - precision_lane
+    - recall_lane
+    - latency_p95_ms
+  business_metrics:
+    - lane_departure_boundary_recall
+  metric_contracts:
+    - name: f1_lane
+      family: lane-detection
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: precision_lane
+      family: lane-detection
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: recall_lane
+      family: lane-detection
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: lane-detection
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Delivered outputs should expose lane instances as explicit ordered polylines rather than opaque masks.
+  - Lane continuity through occlusion and merge regions should be auditable in the structured output.
+  - The benchmark contract should surface lane-level precision-recall tradeoffs rather than only dense segmentation overlap.

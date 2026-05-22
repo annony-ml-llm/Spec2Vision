@@ -1,0 +1,63 @@
+"""Core models for Spec2Vision."""
+
+from spec2vision_core.contracts import (
+    Artifact,
+    ArtifactPointer,
+    EvaluationReport,
+    Finding,
+    FindingContract,
+    Report,
+    RoleExecutionStep,
+    RoleStep,
+    RunContract,
+    VerificationReport,
+)
+from spec2vision_core.enums import (
+    AgentRole,
+    ArtifactKind,
+    FindingSeverity,
+    HaltReason,
+    ReportType,
+    RoleStepStatus,
+    RunStatus,
+)
+from spec2vision_core.failures import (
+    CANONICAL_FINDING_CODES,
+    FAILURE_CATEGORIES,
+    build_failure_summary,
+    classify_failure,
+    normalize_finding,
+    normalize_finding_code,
+    normalize_findings,
+    render_failure_summary_markdown,
+    sorted_findings_for_classification,
+)
+
+__all__ = [
+    "AgentRole",
+    "Artifact",
+    "ArtifactKind",
+    "EvaluationReport",
+    "FAILURE_CATEGORIES",
+    "Finding",
+    "FindingContract",
+    "ArtifactPointer",
+    "FindingSeverity",
+    "CANONICAL_FINDING_CODES",
+    "HaltReason",
+    "Report",
+    "ReportType",
+    "RoleExecutionStep",
+    "RoleStep",
+    "RoleStepStatus",
+    "RunContract",
+    "RunStatus",
+    "VerificationReport",
+    "build_failure_summary",
+    "classify_failure",
+    "normalize_finding",
+    "normalize_finding_code",
+    "normalize_findings",
+    "render_failure_summary_markdown",
+    "sorted_findings_for_classification",
+]

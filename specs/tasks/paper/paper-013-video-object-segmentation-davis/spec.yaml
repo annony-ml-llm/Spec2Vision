@@ -1,0 +1,101 @@
+version: cv-spec/v0.1
+task:
+  id: paper-013
+  title: Video Object Segmentation for Object Persistence
+  objective: Propagate object masks through video sequences while preserving object identity under occlusion, deformation, and appearance drift.
+  type: video-object-segmentation
+domain:
+  vertical: video-analytics
+  constraints:
+    - long occlusions and rapid appearance changes destabilize mask propagation
+    - interacting objects induce identity swaps and contour fragmentation
+    - downstream analytics require temporally stable per-object masks rather than framewise category masks
+  assumptions:
+    - first-frame object initialization is available for each sequence
+    - evaluation consumes DAVIS-style sequence masks with persistent object identifiers
+data:
+  modalities:
+    - video
+  datasets:
+    - name: DAVIS 2017
+      dataset_id: davis-2017
+      split: train
+      path: artifacts/spec2vision/datasets/davis-2017/v1/train
+      annotation_type: masks
+      x-public_reference: "https://davischallenge.org/davis2017/code.html"
+      expected_layout:
+        required_dirs:
+          - frames
+          - annotations
+      quality_risks:
+        - short curated clips underrepresent long-horizon persistence failure
+        - fine object boundaries are brittle under motion blur
+    - name: DAVIS 2017
+      dataset_id: davis-2017
+      split: val
+      path: artifacts/spec2vision/datasets/davis-2017/v1/val
+      annotation_type: masks
+      x-public_reference: "https://davischallenge.org/davis2017/code.html"
+      expected_layout:
+        required_dirs:
+          - frames
+          - annotations
+      quality_risks:
+        - limited camera-style diversity
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - segment_video_objects
+    - postprocess
+    - evaluate
+  model_family: xmem
+  output_contract:
+    - sequence_object_masks
+    - object_identity_timeline
+  structured_outputs:
+    - name: sequence_object_masks
+      family: video-object-masks
+      structure: sequence-mask-set
+      temporal_scope: sequence
+      granularity: per-sequence-object
+quality:
+  metrics:
+    - j_and_f
+    - j_mean
+    - f_mean
+    - latency_p95_ms
+  business_metrics:
+    - identity_preservation_rate
+  metric_contracts:
+    - name: j_and_f
+      family: video-object-segmentation
+      role: primary
+      direction: maximize
+      summary_scope: sequence
+    - name: j_mean
+      family: video-object-segmentation
+      role: secondary
+      direction: maximize
+      summary_scope: sequence
+    - name: f_mean
+      family: video-object-segmentation
+      role: secondary
+      direction: maximize
+      summary_scope: sequence
+    - name: latency_p95_ms
+      family: video-object-segmentation
+      role: secondary
+      direction: minimize
+      summary_scope: sequence
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Mask propagation should preserve object identity through occlusion and reappearance.
+  - Region similarity and contour quality should remain balanced rather than trading one off catastrophically.
+  - The delivered pipeline should expose sequence-level masks as first-class outputs for downstream auditability.

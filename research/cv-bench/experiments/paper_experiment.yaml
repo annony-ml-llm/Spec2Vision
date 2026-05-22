@@ -1,0 +1,134 @@
+version: paper-experiment/v0.1
+experiment_id: phase2-paper-bundle
+description: >
+  Frozen Phase 2 experiment configuration for paper-task runs and baseline
+  comparisons. This manifest pins runtime/config inputs used to reproduce
+  run bundles and aggregate failure analysis outputs.
+
+tasks:
+  source_catalog: specs/tasks/paper/catalog.yaml
+  task_ids:
+    - paper-001
+    - paper-002
+    - paper-003
+    - paper-004
+    - paper-005
+    - paper-006
+    - paper-007
+    - paper-008
+    - paper-009
+    - paper-010
+    - paper-011
+    - paper-012
+    - paper-013
+    - paper-014
+    - paper-015
+    - paper-016
+    - paper-017
+  task_groups:
+    perception_core:
+      - paper-001
+      - paper-002
+      - paper-003
+      - paper-004
+      - paper-008
+      - paper-011
+      - paper-012
+      - paper-015
+      - paper-017
+    structured_stress:
+      - paper-005
+      - paper-006
+      - paper-007
+      - paper-009
+      - paper-010
+      - paper-013
+      - paper-014
+      - paper-016
+
+execution:
+  primary_runner: tooling/scripts/spec2vision/run_phase2_smoke.py
+  # First-class repeat controls (primary_repeat_count/baseline_repeat_count
+  # override repeat_count when provided).
+  repeat_count: 5
+  primary_repeat_count: 5
+  baseline_repeat_count: 5
+  primary_mode:
+    dry: false
+    task_limit: 17
+    require_reports: false
+    condition_label: spec2vision
+  primary_conditions:
+    - condition_label: spec2vision
+    - condition_label: spec2vision_no_compatibility_scaffold
+      mechanism_switches:
+        compatibility_scaffold_enabled: false
+    - condition_label: spec2vision_no_generator_static_preflight
+      mechanism_switches:
+        generator_static_preflight_enabled: false
+    - condition_label: spec2vision_no_architect_contract_guidance
+      mechanism_switches:
+        architect_contract_guidance_enabled: false
+    - condition_label: spec2vision_no_structural_repair
+      mechanism_switches:
+        structural_repair_enabled: false
+    - condition_label: spec2vision_no_history_context
+      mechanism_switches:
+        history_context_enabled: false
+    # Optional secondary (diagnosability-focused) ablation:
+    # - condition_label: spec2vision_no_critic
+    #   disabled_roles:
+    #     - critic
+  baseline_runners:
+    - research/runners/coding_agent_runner.py
+    - research/runners/coding_agent_spec_aware_runner.py
+    - research/runners/single_agent_source_spec_runner.py
+    - research/runners/fullspec_single_agent_runner.py
+  baseline_runner_args:
+    research/runners/coding_agent_runner.py:
+      max_steps: 3
+      max_repairs: 2
+      max_files: 16
+    research/runners/coding_agent_spec_aware_runner.py:
+      max_steps: 3
+      max_repairs: 2
+      max_files: 16
+    research/runners/single_agent_source_spec_runner.py:
+      max_steps: 3
+      max_repairs: 2
+      max_files: 16
+    research/runners/fullspec_single_agent_runner.py:
+      max_steps: 3
+      max_repairs: 2
+      max_files: 16
+  repeats:
+    default: 5
+    # Legacy repeat keys remain supported for backward compatibility.
+    # primary: 2
+    # baselines: 2
+    seed_start: 101
+    seed_stride: 1
+
+reproducibility:
+  cv_spec_version: cv-spec/v0.1
+  runtime_config_source: spec2vision.toml
+  run_bundle_required_artifacts:
+    - manifest.json
+    - context/context_manifest.json
+    - experiment/experiment_manifest.json
+  prompt_template_manifest_source: packages/python/spec2vision-agent-kit/src/spec2vision_agent_kit/prompts.py
+  seed_policy: optional-per-task-or-runtime
+  model_identifier_policy: capture from normalized spec pipeline/model fields
+
+analysis:
+  failure_taxonomy: research/failure_taxonomy.yaml
+  failure_annotations: research/annotations/run_failures.jsonl
+  metrics_extractor: research/analysis/extract_metrics.py
+  summary_table_output: research/analysis/summary_tables.csv
+  report_generator: tooling/scripts/spec2vision/generate_phase2_paper_report.py
+  report_markdown_output: docs/spec2vision/phase2_paper_experiment_report.md
+  report_json_output: research/cv-bench/experiments/phase2_paper_experiment_report.json
+  stale_summary_input: research/cv-bench/experiments/paper_experiment_run_summary.json
+
+datasets:
+  pinned_manifest: platform/cv-data/manifests/paper_datasets.yaml

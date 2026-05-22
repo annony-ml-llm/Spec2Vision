@@ -1,0 +1,19 @@
+version: failure-annotation/v0.3
+failure_id: fail-001
+task_id: paper-001
+run_id: run-example
+category: evaluation_misalignment
+final_label: evaluation_misalignment
+dominant_stage: tester
+dominant_finding_codes:
+  - EVAL_REQUIRED_METRIC_MISSING
+notes: Detection objective was paired with segmentation-only metrics.
+evidence_refs:
+  - runs/run-example/failure_summary.json
+  - runs/run-example/roles/tester/trace.json
+auto_summary:
+  auto_primary_category: evaluation_misalignment
+  dominant_stage: tester
+  dominant_finding_codes:
+    - EVAL_REQUIRED_METRIC_MISSING
+resolution_hint: Add mAP/precision/recall metrics for detection tasks.

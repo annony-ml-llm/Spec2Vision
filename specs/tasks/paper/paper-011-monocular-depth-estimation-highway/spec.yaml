@@ -1,0 +1,103 @@
+version: cv-spec/v0.1
+task:
+  id: paper-011
+  title: Monocular Depth Estimation for Highway Hazard Distance
+  objective: Estimate per-pixel metric depth from forward-driving monocular frames to support near-field hazard distance assessment.
+  type: depth-estimation
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - strong illumination shifts from overpasses and low-angle sun introduce scale ambiguity
+    - thin roadside structures and distant vehicles are underrepresented in the depth distribution
+    - downstream braking logic is sensitive to near-field depth underestimation
+  assumptions:
+    - monocular forward-camera intrinsics remain fixed per deployment
+    - evaluation consumes metric depth maps aligned to KITTI-style road scenes
+data:
+  modalities:
+    - image
+  datasets:
+    - name: KITTI Depth
+      dataset_id: kitti-depth
+      split: train
+      path: artifacts/spec2vision/datasets/kitti-depth/v1/train
+      annotation_type: depth
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_depth.php?benchmark=depth_prediction"
+      expected_layout:
+        required_dirs:
+          - images
+          - depth
+          - calibration
+      quality_risks:
+        - sparse LiDAR supervision around reflective surfaces
+        - weather and season imbalance relative to deployment roads
+    - name: KITTI Depth
+      dataset_id: kitti-depth
+      split: val
+      path: artifacts/spec2vision/datasets/kitti-depth/v1/val
+      annotation_type: depth
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_depth.php?benchmark=depth_prediction"
+      expected_layout:
+        required_dirs:
+          - images
+          - depth
+          - calibration
+      quality_risks:
+        - limited nighttime and heavy-rain coverage
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - estimate_depth
+    - postprocess
+    - evaluate
+  model_family: dpt
+  output_contract:
+    - depth_maps
+    - depth_error_summary
+  structured_outputs:
+    - name: depth_maps
+      family: depth-map
+      structure: dense-raster
+      temporal_scope: image
+      granularity: per-pixel
+quality:
+  metrics:
+    - abs_rel
+    - rmse
+    - delta1
+    - latency_p95_ms
+  business_metrics:
+    - near_obstacle_mae_m
+  metric_contracts:
+    - name: abs_rel
+      family: depth-estimation
+      role: primary
+      direction: minimize
+      summary_scope: dataset
+    - name: rmse
+      family: depth-estimation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+    - name: delta1
+      family: depth-estimation
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: depth-estimation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Depth estimates should remain metrically stable for near-field obstacles and lane-adjacent vehicles.
+  - Error profiles should surface uncertainty around thin structures, reflective surfaces, and long-range geometry.
+  - End-to-end latency should remain compatible with forward-hazard monitoring loops.

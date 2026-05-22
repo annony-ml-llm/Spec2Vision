@@ -1,0 +1,29 @@
+version: cv-eval/v0.1
+evaluation:
+  protocol: deterministic-v1
+  gates:
+    - name: functional_success
+      metric: mAP@0.5
+      operator: ">="
+      threshold: 0.86
+      required: true
+    - name: safety_recall
+      metric: false_negative_rate
+      operator: "<="
+      threshold: 0.08
+      required: true
+    - name: latency_budget
+      metric: latency_p95_ms
+      operator: "<="
+      threshold: 80
+      required: true
+quality:
+  maintainability:
+    require_type_checks: true
+    require_test_coverage: true
+  spec_compliance:
+    require_stage_alignment: true
+    require_constraint_coverage: true
+  rubric:
+    expert_review_weight: 0.2
+    automated_checks_weight: 0.8

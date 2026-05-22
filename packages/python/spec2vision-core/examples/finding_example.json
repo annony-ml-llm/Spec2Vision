@@ -1,0 +1,17 @@
+{
+  "attempt_index": null,
+  "category": "MISSING_TEST",
+  "contract_version": "finding@0.2.0",
+  "evidence_refs": [
+    "roles/tester/test_plan.md"
+  ],
+  "finding_id": "finding-001",
+  "message": "No regression test covers the data normalization branch.",
+  "remediation_hint": "Add a regression test for normalization edge cases.",
+  "role": null,
+  "run_id": "run-000001",
+  "severity": "warning",
+  "source": "verification_meta",
+  "stage": null,
+  "timestamp": null
+}

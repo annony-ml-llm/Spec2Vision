@@ -1,0 +1,24 @@
+[project]
+name = "spec2vision-agent-runtime"
+version = "0.1.0"
+description = "Spec2Vision multi-agent loop runtime."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "spec2vision-core",
+    "spec2vision-agent-kit",
+    "spec2vision-cv-spec",
+    "spec2vision-ctx",
+    "spec2vision-verifier",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.setuptools.packages.find]
+where = ["src"]

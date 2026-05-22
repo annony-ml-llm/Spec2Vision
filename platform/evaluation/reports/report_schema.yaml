@@ -1,0 +1,20 @@
+version: evaluation-report-schema/v0.1
+fields:
+  - name: run_id
+    type: string
+    required: true
+  - name: task_id
+    type: string
+    required: true
+  - name: status
+    type: string
+    required: true
+  - name: scorecard
+    type: object
+    required: true
+  - name: gate_results
+    type: object
+    required: true
+  - name: verification_findings
+    type: array
+    required: true

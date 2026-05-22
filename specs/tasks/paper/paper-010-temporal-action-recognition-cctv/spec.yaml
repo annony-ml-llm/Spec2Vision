@@ -1,0 +1,95 @@
+version: cv-spec/v0.1
+task:
+  id: paper-010
+  title: Temporal Action Recognition for CCTV Safety Events
+  objective: Classify short safety-critical activities from CCTV clips with strong viewpoint and duration variance.
+  type: temporal-action-recognition
+domain:
+  vertical: safety-monitoring
+  constraints:
+    - safety events are temporally sparse in long video streams
+    - subtle motion cues are degraded by compression artifacts
+    - false negatives on critical actions are high-cost
+  assumptions:
+    - clip-level pre-segmentation is available before inference
+    - deployment tolerates short buffering for temporal context windows
+data:
+  modalities:
+    - video
+  datasets:
+    - name: HMDB51
+      dataset_id: hmdb51
+      split: train
+      path: artifacts/spec2vision/datasets/hmdb51/v1/train
+      annotation_type: label
+      x-public_reference: "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/"
+      expected_layout:
+        required_dirs:
+          - clips
+          - labels
+      quality_risks:
+        - viewpoint bias across scene classes
+        - class ambiguity for visually similar actions
+    - name: HMDB51
+      dataset_id: hmdb51
+      split: val
+      path: artifacts/spec2vision/datasets/hmdb51/v1/val
+      annotation_type: label
+      x-public_reference: "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/"
+      expected_layout:
+        required_dirs:
+          - clips
+          - labels
+      quality_risks:
+        - short-clip truncation of action boundaries
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - recognize_actions
+    - postprocess
+    - evaluate
+  model_family: x3d
+  output_contract:
+    - clip_action_scores_json
+    - confidence_timeline_json
+  structured_outputs:
+    - name: clip_action_scores_json
+      family: class-scores
+      structure: class-score-vector
+      temporal_scope: clip
+      granularity: per-label
+quality:
+  metrics:
+    - top1_accuracy
+    - f1_macro
+    - latency_p95_ms
+  business_metrics:
+    - safety_event_recall
+  metric_contracts:
+    - name: top1_accuracy
+      family: temporal-action-recognition
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: f1_macro
+      family: temporal-action-recognition
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: temporal-action-recognition
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Action predictions should remain stable across camera viewpoints and clip durations.
+  - Critical safety actions should preserve high recall under compression noise.
+  - Confidence timelines should support triage-friendly review of uncertain events.

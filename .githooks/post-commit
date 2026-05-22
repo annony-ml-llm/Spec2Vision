@@ -1,0 +1,3 @@
+#!/bin/sh
+# AI-ANCHOR: git hook: post-commit noop for Spec2Vision
+exit 0

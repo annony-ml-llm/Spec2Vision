@@ -1,0 +1,72 @@
+version: cv-spec/v0.1
+task:
+  id: paper-003
+  title: Surface Defect Inspection with Rare Defect Modes
+  objective: Classify industrial components as acceptable or defective under subtle defect patterns.
+  type: classification
+domain:
+  vertical: industrial-inspection
+  constraints:
+    - defect classes are long-tailed and sparse
+    - reflective surfaces produce specular noise
+    - false negatives are operationally expensive
+  assumptions:
+    - parts are imaged with controlled station lighting
+    - throughput constraints require low-latency inference
+data:
+  modalities:
+    - image
+  datasets:
+    - name: MVTec AD
+      dataset_id: mvtec-ad
+      split: train
+      path: artifacts/spec2vision/datasets/mvtec-ad/v1/train
+      annotation_type: label
+      x-public_reference: "https://www.mvtec.com/company/research/datasets/mvtec-ad"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - train/production defect mismatch
+        - near-duplicate normal samples
+    - name: MVTec AD
+      dataset_id: mvtec-ad
+      split: val
+      path: artifacts/spec2vision/datasets/mvtec-ad/v1/val
+      annotation_type: label
+      x-public_reference: "https://www.mvtec.com/company/research/datasets/mvtec-ad"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - limited defective validation coverage
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - classify
+    - postprocess
+    - evaluate
+  model_family: resnet
+  output_contract:
+    - class_probabilities
+    - inspection_decisions
+quality:
+  metrics:
+    - f1_macro
+    - recall
+    - latency_p95_ms
+  business_metrics:
+    - missed_defect_rate
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - The model should catch subtle defects that are visually close to normal texture.
+  - Precision should be high enough to avoid excessive false alarm-driven rework.
+  - Reported confidence should correlate with true defect likelihood for triage workflows.

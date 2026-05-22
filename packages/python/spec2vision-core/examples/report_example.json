@@ -1,0 +1,18 @@
+{
+  "contract_version": "report@0.2.0",
+  "details": {
+    "counts": {
+      "error": 0,
+      "warning": 1
+    },
+    "finding_ids": [
+      "finding-001"
+    ],
+    "passed": true
+  },
+  "generated_at": "2026-02-15T12:10:00Z",
+  "report_id": "report-001",
+  "report_type": "verification",
+  "run_id": "run-000001",
+  "summary": "Verification passed with one warning."
+}

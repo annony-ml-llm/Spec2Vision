@@ -1,0 +1,95 @@
+version: cv-spec/v0.1
+task:
+  id: paper-009
+  title: Urban Instance Segmentation for Vulnerable Road Users
+  objective: Segment per-instance masks for vehicles, cyclists, and pedestrians under rain-heavy city driving.
+  type: instance-segmentation
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - overlapping instances at intersections cause mask fragmentation
+    - rain and windshield artifacts reduce edge clarity
+    - class imbalance underrepresents vulnerable road users
+  assumptions:
+    - monocular forward camera stream is available
+    - downstream planner consumes instance-level masks and classes
+data:
+  modalities:
+    - image
+  datasets:
+    - name: Mapillary Vistas
+      dataset_id: mapillary-vistas
+      split: train
+      path: artifacts/spec2vision/datasets/mapillary-vistas/v1/train
+      annotation_type: mask
+      x-public_reference: "https://www.mapillary.com/dataset/vistas"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - regional style imbalance
+        - weather-specific annotation sparsity
+    - name: Mapillary Vistas
+      dataset_id: mapillary-vistas
+      split: val
+      path: artifacts/spec2vision/datasets/mapillary-vistas/v1/val
+      annotation_type: mask
+      x-public_reference: "https://www.mapillary.com/dataset/vistas"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - nighttime rain underrepresentation
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - segment_instances
+    - postprocess
+    - evaluate
+  model_family: mask-rcnn
+  output_contract:
+    - instance_masks
+    - instance_tracks_seed
+  structured_outputs:
+    - name: instance_masks
+      family: instance-masks
+      structure: instance-mask-set
+      temporal_scope: image
+      granularity: per-instance
+quality:
+  metrics:
+    - AP_mask
+    - AP_small
+    - latency_p95_ms
+  business_metrics:
+    - vulnerable_user_recall
+  metric_contracts:
+    - name: AP_mask
+      family: instance-segmentation
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: AP_small
+      family: instance-segmentation
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: instance-segmentation
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Instance masks should separate overlapping road users in crowded intersections.
+  - Small-object recall should remain viable for cyclists and distant pedestrians.
+  - Latency and mask stability should satisfy downstream planning integration budgets.

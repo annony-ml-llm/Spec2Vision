@@ -1,0 +1,47 @@
+version: failure-taxonomy/v0.1
+notes:
+  - "Phase 2 paper tables prefer ignored_constraints over spec_violation when both apply."
+  - "spec_violation remains for backward compatibility with legacy annotations."
+categories:
+  - id: ignored_constraints
+    label: Ignored Constraints
+    definition: Required contract constraints or mandatory outputs were not respected.
+    examples:
+      - Required spec fields or deliverables were omitted.
+      - Contract output artifacts were missing between role handoffs.
+      - Task constraints were stated but not implemented in the generated pipeline.
+  - id: execution_failure
+    label: Execution Failure
+    definition: Runtime execution, subprocess tooling, or test execution failed before intended outputs were produced.
+    examples:
+      - Pytest command failed or timed out.
+      - Role execution halted after retries.
+      - Runtime dependency missing at execution time.
+  - id: spec_violation
+    label: Spec Violation
+    definition: Required spec fields, deliverables, or contract outputs were missing or invalid.
+    examples:
+      - Required spec field or deliverable was omitted.
+      - Contract output was missing between role handoffs.
+      - Validation found nonconforming structure in required blocks.
+  - id: domain_mismatch
+    label: Domain Mismatch
+    definition: Generated solution assumptions do not match the target domain or task setting.
+    examples:
+      - Medical-imaging pipeline emitted for an industrial inspection task.
+      - Retail shelf assumptions applied to aerial imagery inputs.
+  - id: evaluation_misalignment
+    label: Evaluation Misalignment
+    definition: Reported metrics, gates, or tests do not evaluate the stated task objective.
+    examples:
+      - Classification task validated with detection-only metrics.
+      - Deliverable gates target the wrong split or modality.
+  - id: integration_failure
+    label: Integration Failure
+    definition: System components exist but fail when composed into an executable flow.
+    examples:
+      - Module interfaces disagree on tensor shapes or schema keys.
+      - Entry-point imports fail due to project layout inconsistencies.
+aliases:
+  spec_violation:
+    canonical: ignored_constraints

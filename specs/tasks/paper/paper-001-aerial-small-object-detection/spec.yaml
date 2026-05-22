@@ -1,0 +1,72 @@
+version: cv-spec/v0.1
+task:
+  id: paper-001
+  title: Aerial Small-Object Detection under Weather Shift
+  objective: Detect pedestrians and vehicles in low-resolution aerial views with strong weather/domain shifts.
+  type: detection
+domain:
+  vertical: aerial-analytics
+  constraints:
+    - altitude and camera pitch vary across scenes
+    - severe scale variance for targets under 32 pixels
+    - wind-induced motion blur and haze are frequent
+  assumptions:
+    - deployment camera is downward-facing RGB
+    - real-time response target is under 120ms
+data:
+  modalities:
+    - image
+  datasets:
+    - name: VisDrone2019-DET
+      dataset_id: visdrone-2019-det
+      split: train
+      path: artifacts/spec2vision/datasets/visdrone-2019-det/v1/train
+      annotation_type: bbox
+      x-public_reference: "https://github.com/VisDrone/VisDrone-Dataset"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - tiny object miss rate
+        - heavy occlusion
+    - name: VisDrone2019-DET
+      dataset_id: visdrone-2019-det
+      split: val
+      path: artifacts/spec2vision/datasets/visdrone-2019-det/v1/val
+      annotation_type: bbox
+      x-public_reference: "https://github.com/VisDrone/VisDrone-Dataset"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - weather shift
+        - camera platform drift
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - detect
+    - postprocess
+    - evaluate
+  model_family: yolo
+  output_contract:
+    - detections_json
+quality:
+  metrics:
+    - mAP@0.5
+    - recall_small_objects
+    - latency_p95_ms
+  business_metrics:
+    - missed_target_rate
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - The system should maintain useful recall for small targets in fog, rain, and dusk conditions.
+  - False positives on background clutter should remain low enough for downstream operator trust.
+  - Latency should stay within operational limits on representative edge hardware.

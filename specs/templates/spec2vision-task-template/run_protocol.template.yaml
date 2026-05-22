@@ -1,0 +1,16 @@
+version: cv-run-protocol/v0.1
+study:
+  id: study-001
+  objective: Evaluate agent reliability for specification-driven CV implementation.
+  task_ids:
+    - task-001
+execution:
+  max_attempts_per_task: 3
+  dry_run_enabled: true
+  enable_critic_loop: true
+  require_verification_meta_agent: true
+  halt_on_validation_error: true
+outputs:
+  report_bundle: true
+  failure_annotations: true
+  store_role_progression: true

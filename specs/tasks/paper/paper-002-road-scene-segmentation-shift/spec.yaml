@@ -1,0 +1,72 @@
+version: cv-spec/v0.1
+task:
+  id: paper-002
+  title: Road Scene Segmentation across Day-Night Shift
+  objective: Segment drivable area and lane structures under large illumination and weather shift.
+  type: segmentation
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - nighttime and rain degrade visibility
+    - motion blur from ego-vehicle movement
+    - hard shadows and glare from headlights
+  assumptions:
+    - monocular front camera is available
+    - deployment target favors deterministic preprocessing
+data:
+  modalities:
+    - image
+  datasets:
+    - name: Cityscapes
+      dataset_id: cityscapes
+      split: train
+      path: artifacts/spec2vision/datasets/cityscapes/v1/train
+      annotation_type: mask
+      x-public_reference: "https://www.cityscapes-dataset.com/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - class imbalance for rare classes
+        - annotation boundary ambiguity
+    - name: Cityscapes
+      dataset_id: cityscapes
+      split: val
+      path: artifacts/spec2vision/datasets/cityscapes/v1/val
+      annotation_type: mask
+      x-public_reference: "https://www.cityscapes-dataset.com/"
+      expected_layout:
+        required_dirs:
+          - images
+          - labels
+      quality_risks:
+        - domain mismatch with nighttime scenes
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - segment
+    - postprocess
+    - evaluate
+  model_family: unet
+  output_contract:
+    - segmentation_masks
+    - scene_layout_json
+quality:
+  metrics:
+    - mIoU
+    - dice
+    - latency_p95_ms
+  business_metrics:
+    - drivable_area_recall
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Lane and drivable-region boundaries should remain stable across day-night transitions.
+  - Errors near road edges should not cause frequent unsafe drivable-area expansion.
+  - Segmentation output should be temporally consistent enough for downstream planning modules.

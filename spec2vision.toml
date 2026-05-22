@@ -1,0 +1,49 @@
+# AI-ANCHOR: config: spec2vision global defaults
+[project]
+name = "Spec2Vision"
+version = "0.1.0"
+mode = "research-and-production"
+
+[paths]
+task_specs = "specs/tasks"
+artifacts = "artifacts/spec2vision"
+
+[spec]
+schema_version = "cv-spec/v0.1"
+default_language = "yaml"
+strict_validation = true
+
+[agent_roles]
+enabled = ["architect", "generator", "data_validator", "tester", "critic", "verification_meta"]
+
+[agent_loops]
+max_rounds = 8
+reflection_rounds = 2
+halt_on_contract_violation = true
+max_role_retries = 2
+retry_backoff_ms = 100
+
+[context]
+mode = "layered"
+layers = ["task", "domain", "dataset", "codebase", "run_history", "failure_library"]
+max_chars_per_layer = 12000
+max_total_context_chars = 48000
+
+[verification]
+static_logic_checks = true
+semantic_pipeline_checks = true
+require_spec_coverage = true
+
+[evaluation]
+benchmark_suite = "cv-bench-v1"
+primary_metrics = ["task_success", "spec_compliance", "maintainability", "time_to_solution"]
+require_reproducibility_bundle = true
+
+[runtime]
+execution_backend = "local-sandbox"
+enable_trace_logging = true
+artifact_version = "phase2-v1"
+run_store_path = "artifacts/spec2vision/run_store.sqlite3"
+# AI-ANCHOR: runtime-trace: deterministic token heuristic uses ceil(chars / token_estimate_chars_per_token).
+token_estimate_chars_per_token = 4
+trace_capture_max_chars = 4000

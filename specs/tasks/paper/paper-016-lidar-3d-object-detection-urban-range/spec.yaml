@@ -1,0 +1,111 @@
+version: cv-spec/v0.1
+task:
+  id: paper-016
+  title: LiDAR 3D Object Detection for Urban Range Awareness
+  objective: Detect road users and vehicles as 3D bounding boxes from LiDAR scans so downstream systems can reason over position, extent, and orientation in metric space.
+  type: 3d-detection
+domain:
+  vertical: autonomous-driving
+  constraints:
+    - long-range sparsity and partial occlusion degrade 3D box stability
+    - orientation ambiguity and BEV overlap complicate near-duplicate suppression
+    - downstream planning depends on metrically grounded 3D extents rather than 2D projections
+  assumptions:
+    - calibrated LiDAR sweeps are available for each detection event
+    - evaluation consumes KITTI-style 3D and bird's-eye-view boxes
+data:
+  modalities:
+    - point-cloud
+  datasets:
+    - name: KITTI 3D Detection
+      dataset_id: kitti-3d-detection
+      split: train
+      path: artifacts/spec2vision/datasets/kitti-3d-detection/v1/train
+      annotation_type: boxes3d
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_object.php?obj_benchmark=3d"
+      expected_layout:
+        required_dirs:
+          - pointcloud
+          - labels
+          - calibration
+        required_files:
+          - pointcloud/sample_0001.bin
+          - labels/sample_0001.txt
+          - calibration/sample_0001.txt
+      quality_risks:
+        - rare far-range objects are weakly represented in sparse scans
+        - class imbalance penalizes cyclist and pedestrian recall
+    - name: KITTI 3D Detection
+      dataset_id: kitti-3d-detection
+      split: val
+      path: artifacts/spec2vision/datasets/kitti-3d-detection/v1/val
+      annotation_type: boxes3d
+      x-public_reference: "https://www.cvlibs.net/datasets/kitti/eval_object.php?obj_benchmark=3d"
+      expected_layout:
+        required_dirs:
+          - pointcloud
+          - labels
+          - calibration
+        required_files:
+          - pointcloud/sample_0001.bin
+          - labels/sample_0001.txt
+          - calibration/sample_0001.txt
+      quality_risks:
+        - limited domain diversity relative to dense urban deployments
+pipeline:
+  stages:
+    - ingest
+    - preprocess
+    - detect_3d
+    - postprocess
+    - evaluate
+  model_family: pointpillars
+  output_contract:
+    - detections_3d_json
+    - bev_occupancy_summary
+  structured_outputs:
+    - name: detections_3d_json
+      family: detections-3d
+      structure: box3d-set
+      temporal_scope: scan
+      granularity: per-3d-box
+quality:
+  metrics:
+    - ap_3d
+    - ap_bev
+    - orientation_score
+    - latency_p95_ms
+  business_metrics:
+    - near_range_vehicle_recall
+  metric_contracts:
+    - name: ap_3d
+      family: 3d-detection
+      role: primary
+      direction: maximize
+      summary_scope: dataset
+    - name: ap_bev
+      family: 3d-detection
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: orientation_score
+      family: 3d-detection
+      role: secondary
+      direction: maximize
+      summary_scope: dataset
+    - name: latency_p95_ms
+      family: 3d-detection
+      role: secondary
+      direction: minimize
+      summary_scope: dataset
+      unit: ms
+deliverables:
+  required_artifacts:
+    - model_training_script
+    - inference_service
+    - test_suite
+    - evaluation_report
+x-validity_criteria:
+  - Delivered detections should expose metrically grounded 3D boxes as first-class outputs.
+  - Evaluation should separate full 3D localization quality from bird's-eye-view overlap quality.
+  - Orientation and range errors should be visible to downstream reviewers rather than hidden in 2D surrogates.
